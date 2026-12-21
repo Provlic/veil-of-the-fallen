@@ -1,0 +1,44 @@
+name: Deploy Veil V13 to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild index.html from chunks and verify
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          ls -la chunks/
+          cat chunks/veil.gz.b64.* | base64 -d | gunzip > _site/index.html
+          size=$(stat -c %s _site/index.html)
+          sha=$(sha256sum _site/index.html | cut -d' ' -f1)
+          echo "size=$size sha256=$sha"
+          test "$size" = "55327696"
+          test "$sha" = "e223228987355e84e9e9aa557cac69fbc10f973ef58519faa346e24cdfd08276"
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
