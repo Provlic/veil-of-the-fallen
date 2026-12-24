@@ -1,4 +1,4 @@
-name: Deploy Veil V18 to GitHub Pages
+name: Deploy Veil V19 to GitHub Pages
 
 on:
   push:
@@ -31,8 +31,8 @@ jobs:
           size=$(stat -c %s _site/index.html)
           sha=$(sha256sum _site/index.html | cut -d' ' -f1)
           echo "size=$size sha256=$sha"
-          test "$size" = "58982247"
-          test "$sha" = "5d1bdbf3d6b21242df3623642423fadb6f92fc29627522b0ecd7e756f9570077"
+          test "$size" = "60159875"
+          test "$sha" = "c7a96110ff92ff7a5eb4bba340fcdacac227e24901c6ba39c9da2f97fe68d2fe"
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
         with:
